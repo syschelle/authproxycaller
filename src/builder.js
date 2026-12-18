@@ -140,6 +140,14 @@
     return text;
   }
 
+  function validateBrowserChoice(value) {
+    const text = validatePlainText(value, 'Browserwahl').toLowerCase();
+    if (text && !['chrome', 'edge'].includes(text)) {
+      throw new Error('Browserwahl muss chrome oder edge sein.');
+    }
+    return text;
+  }
+
   function validateHost(value, label) {
     const text = validatePlainText(value, label);
     if (!HOST_PATTERN.test(text)) {
@@ -251,7 +259,9 @@
     requireFields(config, scenario.required);
     const url = new URL(scenario.path, normalizeServer(config.server));
     scenario.params.forEach((parameter) => {
-      const value = validatePlainText(config[parameter], parameter);
+      const value = parameter === 'browser'
+        ? validateBrowserChoice(config[parameter])
+        : validatePlainText(config[parameter], parameter);
       if (value !== '') {
         url.searchParams.append(parameter, value);
       }
@@ -332,7 +342,9 @@
     }
 
     scenario.params.forEach((parameter) => {
-      const value = validatePlainText(normalizedConfig[parameter], parameter);
+      const value = parameter === 'browser'
+        ? validateBrowserChoice(normalizedConfig[parameter])
+        : validatePlainText(normalizedConfig[parameter], parameter);
       if (value !== '') {
         const formattedValue = parameter === 'remote' && value === '%' ? '%' : quoteCmdParameterValue(value);
         pairs.push(`${parameter}=${formattedValue}`);
@@ -370,7 +382,7 @@
       ...(includeIssuer && config.IssuerOfPatientID
         ? { IssuerOfPatientID: validatePlainText(config.IssuerOfPatientID, 'IssuerOfPatientID') }
         : {}),
-      ...(config.browser ? { browser: validatePlainText(config.browser, 'Browserwahl') } : {}),
+      ...(config.browser ? { browser: validateBrowserChoice(config.browser) } : {}),
       ...(config.remote ? { remote: validatePlainText(config.remote, 'Terminal-KIS') } : {}),
       ...parameters
     };
@@ -425,6 +437,7 @@
     buildExternalCompanion,
     buildInfo4UPacsParameters,
     validatePlainText,
+    validateBrowserChoice,
     normalizeServer,
     normalizeLoginServer,
     companionExecutablePath,

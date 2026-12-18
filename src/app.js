@@ -544,7 +544,7 @@
       : '';
     config.diagnostParameter = 'path';
     config.AccessionNumber = DUBuilder.normalizeAccessions(config.AccessionNumber);
-    config.browser = config.browserChoice;
+    config.browser = DUBuilder.validateBrowserChoice(config.browserChoice);
     config.debuglevel = config.debugLevel;
     config.remote = config.terminalKis ? '%' : '';
     config.encryptedSvf = Boolean(config.encryptedSvf);
@@ -788,7 +788,7 @@
   // SVF and foreign-RIS helpers add the project-specific placeholder variables and
   // audit/shared-user rules on top of the generic Auth Proxy and Companion builders.
   function svfCommonCallParameters(config) {
-    const browser = DUBuilder.validatePlainText(config.browser, 'Browserwahl');
+    const browser = DUBuilder.validateBrowserChoice(config.browser);
     return {
       ...(browser ? { browser } : {})
     };
@@ -1211,7 +1211,8 @@
           control.checked = Boolean(checked[control.id]);
         }
       } else if (control.type !== 'file' && Object.prototype.hasOwnProperty.call(values, control.id)) {
-        control.value = String(values[control.id] ?? '');
+        const importedValue = String(values[control.id] ?? '');
+        control.value = control.id === 'browserChoice' ? importedValue.toLowerCase() : importedValue;
       }
     });
     state.testDataActive = false;
@@ -1469,7 +1470,7 @@
     document.getElementById('urlAuditUserEnabled').checked = true;
     document.getElementById('urlSharedUser').value = 'sammelbenutzer';
     document.getElementById('urlSharedPassword').value = 'sammelpasswort123';
-    document.getElementById('browserChoice').value = 'CHROME';
+    document.getElementById('browserChoice').value = 'chrome';
     document.getElementById('debugLevel').value = 'DEBUG';
     document.getElementById('terminalKis').checked = true;
     document.getElementById('encryptedSvf').checked = true;

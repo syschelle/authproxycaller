@@ -11,11 +11,21 @@ const {
   companionExecutablePath,
   svfCredentialPlaceholder,
   validatePlainText,
+  validateBrowserChoice,
   validateParameterName,
   externalVariableValue,
   mapExternalRisParameters,
   preserveUrlTemplateValues
 } = require('../src/builder.js');
+
+test('normalizes supported browser values to lowercase', () => {
+  assert.equal(validateBrowserChoice('CHROME'), 'chrome');
+  assert.equal(validateBrowserChoice('edge'), 'edge');
+  assert.throws(
+    () => validateBrowserChoice('firefox'),
+    /Browserwahl muss chrome oder edge sein/
+  );
+});
 
 test('builds viewer URL by StudyUID with encoded parameters', () => {
   const result = buildUrl('viewer-study', {
@@ -61,7 +71,7 @@ test('adds browser and raw debug level to URL calls', () => {
 
   assert.equal(
     result,
-    'https://deepunity.example.local/du-auth-proxy/viewer?user=web&password=PW&browser=EDGE&studyUID=1.2.3.4&TRACE'
+    'https://deepunity.example.local/du-auth-proxy/viewer?user=web&password=PW&browser=edge&studyUID=1.2.3.4&TRACE'
   );
   assert.doesNotMatch(result, /debuglevel=/);
 });
@@ -102,7 +112,7 @@ test('adds browser and raw debug level to Companion App commands', () => {
     studyUID: '1.2.3'
   }, 'single-line');
 
-  assert.match(result, / browser="CHROME" /);
+  assert.match(result, / browser="chrome" /);
   assert.match(result, / DEBUG \/\/$/);
   assert.doesNotMatch(result, /debuglevel=/);
 });
@@ -141,7 +151,7 @@ test('adds app_usr in exact order to special SVF Companion App commands', () => 
 
   assert.equal(
     result,
-    'O:\\orbis\\admin\\du-proxy-app.exe path="C:\\Program Files\\Dedalus\\DeepUnity" loginserver="deepunity.example.local" user="%ENC_USER%" password="%ENC_PWD%" app_usr="%ENC_USER%" realm="ORBIS" IssuerOfPatientID="9509KBT" browser="EDGE" remote=% PatientID="%PATIENTID%" studyUID="%STUDYUID%" //'
+    'O:\\orbis\\admin\\du-proxy-app.exe path="C:\\Program Files\\Dedalus\\DeepUnity" loginserver="deepunity.example.local" user="%ENC_USER%" password="%ENC_PWD%" app_usr="%ENC_USER%" realm="ORBIS" IssuerOfPatientID="9509KBT" browser="edge" remote=% PatientID="%PATIENTID%" studyUID="%STUDYUID%" //'
   );
 });
 
